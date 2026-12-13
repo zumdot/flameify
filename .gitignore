@@ -1,0 +1,12 @@
+# Local Python environment for the tests (large, machine-specific)
+.venv/
+# Test screenshots and scratch files
+tests/out/
+# Python cache files (contain local paths)
+__pycache__/
+*.pyc
+# Screenshots older test runs left in the project folder
+/artist.png
+/artist2.png
+# Private maintainer notes (kept on this computer only)
+CLAUDE.md
