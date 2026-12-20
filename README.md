@@ -59,6 +59,7 @@ The **Install steps** tab in the tool shows the same commands with your theme na
 
 | To… | Do this |
 | --- | --- |
+| **Keep working on a theme** | Click **Save theme** (or press Ctrl+S) in the tool. Your themes wait in the **Library**, ready to open and edit. |
 | **Update a theme** | Download it again, replace `color.ini`, `user.css` and `theme.js`, and run `spicetify apply`. |
 | **Go back to Spotify's normal look** | Run `spicetify restore`. |
 | **Fix things after a Spotify update** | Run `spicetify backup apply`. |
@@ -67,8 +68,9 @@ The **Install steps** tab in the tool shows the same commands with your theme na
 
 - 🔒 **Everything happens in your browser.** Nothing you make is uploaded anywhere.
 - 🔤 **The only outside request** is the Google Fonts stylesheet for the editor's font. If it is blocked, the tool still works with a system font.
+- 🌐 **"Download the font"** (Layout › Type) is off by default. When you turn it on, the editor and your Spotify load the chosen font from Google Fonts.
 - 🖼️ **Pictures and short videos you add stay on your computer.** They are put inside the downloaded files, so they are also inside any settings file or `.zip` you share.
-- 💾 **The tool remembers two small things** in your browser's local storage: that you accepted the notice, and light or dark mode.
+- 💾 **The tool remembers a few things in your browser only:** that you accepted the notice, light or dark mode, and the themes you save to your **Library** (with their pictures and videos). They are never uploaded. Clearing your browser's site data removes them, so use **Save settings** for a copy you want to keep elsewhere.
 
 ## Troubleshooting
 
@@ -88,6 +90,12 @@ The preview is a mock-up, and real Spotify can differ. Open the page that looks 
 <summary><b>The top bar arrangement isn't applied.</b></summary>
 
 The theme checks for overlapping buttons and switches the arrangement off rather than break the bar. The report says why.
+</details>
+
+<details>
+<summary><b>Spotify's "..." menu is gone (top left).</b></summary>
+
+You picked **Flameify's own** window buttons (Layout > Top bar). Spotify draws its "..." menu together with its own buttons, so it hides too. Settings and Log out are still in your profile menu. To get the menu back, pick another window button style, download the theme again and run `spicetify apply`.
 </details>
 
 <details>
@@ -171,7 +179,7 @@ The `tests/` folder has more checks. All tests run against mock pages that imita
 
 ## Credits
 
-The glass background technique and several selectors were learned from [Hazy by Astromations](https://github.com/Astromations/Hazy). Spicetify is a separate open-source project. Spotify is a trademark of Spotify AB.
+The glass background technique and several selectors were learned from [Hazy by Astromations](https://github.com/Astromations/Hazy). Ideas for the floating player, lyrics, patterns, the beat pulse and the custom window buttons came from studying other community themes (Apple Music Liquid Glass, Harmonie, Serenade, Lucid, Monostar and Coverglass); Flameify's code for them is its own. Spicetify is a separate open-source project. Spotify is a trademark of Spotify AB.
 
 ## License
 
