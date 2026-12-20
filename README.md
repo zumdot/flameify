@@ -18,13 +18,27 @@
 
 ## Screenshots
 
-**The editor and live preview.** Pick your options on the left and try them in the Spotify mock-up next to them.
+Pick your options on the left and try them in the Spotify mock-up next to them. Then download the theme and install it in the Spotify desktop app.
 
-![Flameify editor with the live preview](assets/screenshot-editor.png)
+### Demonic
 
-**A finished theme in Spotify.** A theme made with Flameify, installed in the Spotify desktop app.
+**In the editor:**
 
-![A Flameify theme in the Spotify desktop app](assets/screenshot-spotify.png)
+![The Demonic theme in the Flameify editor](assets/screenshot-editor.png)
+
+**In Spotify:**
+
+![The Demonic theme in the Spotify desktop app](assets/screenshot-spotify.png)
+
+### Deepness Red
+
+**In the editor:**
+
+![The Deepness Red theme in the Flameify editor](assets/screenshot-editor-red.png)
+
+**In Spotify:**
+
+![The Deepness Red theme in the Spotify desktop app](assets/screenshot-spotify-red.png)
 
 ## Requirements
 
