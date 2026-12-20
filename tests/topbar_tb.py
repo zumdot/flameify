@@ -30,7 +30,7 @@ async def main():
         LAYOUT=[{'names':n,'nav':v,'apps':a,'lang':'en','wrap':w} for n in ('mapped','hashed') for v in ('overlay','innerabs') for a,w in (('hist',''),('own',''),('inner','inner'))]
         variants+=LAYOUT
         if 'layout' in sys.argv: variants=LAYOUT
-        settings=list(itertools.product(['center','left','farleft','right'],['stay','after','hidden']))
+        settings=list(itertools.product(['center','left','farleft'],['stay','hidden']))  # 'after' was removed (5ac)
         if QUICK: variants=variants[:3]+variants[-1:]
         for V in variants:
             base=await open_tb(b,cfg=dict(V,route='/'),width=1360)

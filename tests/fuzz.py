@@ -2,7 +2,7 @@ import os, sys, pathlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import SRC, TOOL, OUT
 # Random settings -> export -> run on the mock Spotify; collect any error.
-import asyncio,sys,json,random,subprocess
+import asyncio,sys,json,random,subprocess,re
 import tbh
 from playwright.async_api import async_playwright
 STATS=[]
@@ -35,6 +35,19 @@ async def main():
       r=subprocess.run(['node','--check',D+'fz.js'],capture_output=True,text=True)
       if r.returncode: bad.append((i,'theme.js syntax',r.stderr[:200],ch)); continue
       nrules=await tool.evaluate("(c=>{const s=new CSSStyleSheet();s.replaceSync(c);return s.cssRules.length})",css)
+      # a :has() with nothing in front (any element) made Spotify's search and hover slow (MAINTENANCE NOTES 5s)
+      bare=[m.group(0) for m in re.finditer(r'(^|[\s,>{])\*?:has\([^{]{0,50}',re.sub(r'/\*.*?\*/','',css,flags=re.S),flags=re.M)]
+      if bare: bad.append((i,'unscoped :has() in user.css',bare[:3],ch))
+      # ':not(X *)' and '[attr*=...] *' made opening / closing panels slow (MAINTENANCE NOTES 5ad)
+      nocm=re.sub(r'/\*.*?\*/','',css,flags=re.S)
+      def nots(t):
+        for m in re.finditer(r':not\(',t):
+          d,j=1,m.end()
+          while j<len(t) and d:
+            d+=(t[j]=='(')-(t[j]==')');j+=1
+          if t[m.end():j-1].rstrip().endswith(' *'):yield t[m.start():j][:80]
+      slow=list(nots(nocm))+re.findall(r'\[[\w-]+\*=[^\]]*\]\s+\*',nocm)
+      if slow: bad.append((i,'slow selector in user.css',slow[:3],ch))
       cfg={'names':random.choice(['mapped','hashed']),'nav':random.choice(['grid','abs','overlay','innerabs']),'apps':random.choice(['hist','own','inner','none']),
            'hero':random.choice(['classic','v92','img','pseudo','inline','video','noheader']),'route':random.choice(['/artist/a1','/playlist/p1','/']),'lang':random.choice(['en','es'])}
       pg=await tbh.open_tb(b,css,js,cfg,width=random.choice([1000,1280,1600]),height=800); await pg.wait_for_timeout(700)

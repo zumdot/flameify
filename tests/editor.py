@@ -34,7 +34,7 @@ async def main():
 
         # ---- header: how-to button, intro text moved, title fades after a minute
         check(await ev("!document.querySelector('.top .sub')&&document.querySelector('#help').textContent.includes('Pick a tab, change what you like')"), 'intro sentence moved into the how-to pop-up')
-        o = await ev("[...document.querySelectorAll('.acts > button')].map(b=>b.id+':'+Math.round(b.getBoundingClientRect().width))")
+        o = await ev("[...document.querySelectorAll('.acts > button:not(#libbtn)')].map(b=>b.id+':'+Math.round(b.getBoundingClientRect().width))")
         check(o == ['howto:38', 'renotice:38', 'mode:38'], 'book, alert and sun/moon buttons side by side, same size', o)
         await pg.click('#howto'); await wait(500)
         st = await ev("[!document.querySelector('#help').hidden,document.querySelector('#app').inert,getComputedStyle(document.querySelector('#help')).backdropFilter,document.activeElement.id]")
@@ -102,7 +102,7 @@ async def main():
         check(min(g) >= 3 and any(abs(x[1] - y[1]) > .02 for x, y in zip(a, c)), 'Breathe: every shape changes size (and fades) within 2 s', g, [round(x[1], 2) for x in c])
 
         # ---- snow
-        await sub('bgs', 'Snow')
+        await sub('bgs', 'Atmosphere')
         await pg.check('[data-o=bgFs]'); await wait(300)
         st = await ev("[document.querySelector('#pv').dataset.bgs,getComputedStyle(document.querySelector('.pv-bgs')).display,document.querySelectorAll('.pv-bgs>b>i').length]")
         check('snow' in st[0] and st[1] == 'block' and st[2] == 3, 'snow shows in the preview (3 layers)', st)
@@ -112,7 +112,7 @@ async def main():
         a = await ev(Y); await wait(1000); c = await ev(Y)
         check(all(y - x > 3 for x, y in zip(a, c)), 'snow falls in the preview', [round(y - x) for x, y in zip(a, c)])
         await ev("(()=>{const e=document.querySelector('[data-o=bgFsc]');e.value='#ff0000';e.dispatchEvent(new Event('input',{bubbles:true}))})()"); await wait(200)
-        check('rgba(255, 0, 0' in await ev("document.querySelector('.pv-bgs>b>i').style.getPropertyValue('--sn')"), 'snow color reaches the preview')
+        check('rgba(255, 0, 0' in await ev("getComputedStyle(document.querySelector('.pv-bgs>b>i')).backgroundImage"), 'snow color reaches the preview')
         await pg.screenshot(path=os.path.join(OUT, 'snow.png'))
         css = await ev('css(0)'); js = await ev('tjs()')
         kf = [k.split('}\n')[0] for k in css.split('@keyframes sm-snow-')[1:]]
@@ -128,7 +128,7 @@ async def main():
         await tb.close()
 
         # ---- warnings
-        st = await ev("[...document.querySelectorAll('[data-pane=studio] .warn')].map(w=>w.textContent.slice(0,40))")
+        st = await ev("[...document.querySelectorAll('[data-pane=studio] .warn:not(#vidwarn):not(.litenote)')].map(w=>w.textContent.slice(0,40))")
         check(len(st) == 2 and 'picture' in st[0] and 'video' in st[1], 'performance warnings in Image and Video', st)
         big = await ev("new Promise(r=>{const c=document.createElement('canvas');c.width=3200;c.height=2000;const g=c.getContext('2d');g.fillStyle='#345';g.fillRect(0,0,3200,2000);c.toBlob(b=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)},'image/png')})")
         bp = os.path.join(OUT, 'big.png'); open(bp, 'wb').write(base64.b64decode(big.split(',', 1)[1]))

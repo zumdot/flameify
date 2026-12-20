@@ -15,15 +15,17 @@ Q='''()=>{const q=s=>document.querySelector(s),cs=e=>e?getComputedStyle(e):null,
    av:av?{w:Math.round(ar.width),h:Math.round(ar.height),round:cs(av).borderRadius,img:cs(av).backgroundImage.slice(0,14),left:ar.right<=nr.left+1,filt:cs(av).filter}:null,
    page:document.documentElement.getAttribute('data-sm-page'),art:window.smDebug?smDebug().artist:null,errors:window.smDebug?smDebug().errors:{}}}'''
 CASES=[
- ('defaults change nothing','1',lambda r,b:all(r[k]==b[k] for k in ['name','picFilter','picOpacity','badge','mon','cov','pc','fol','heroH'])),
+ ('defaults change nothing (but the picture size)','1',lambda r,b:all(r[k]==b[k] for k in ['name','picFilter','picOpacity','badge','mon','cov','pc','fol'])),
+ ('default: whole picture, header as tall as the picture','1',lambda r,b:r['heroH']>0 and abs(r['picH']-r['heroH'])<=24),
+ ('fill + Spotify\'s own change nothing','O.afit="fill";O.aph="spotify"',lambda r,b:all(r[k]==b[k] for k in ['name','picFilter','picOpacity','badge','mon','cov','pc','fol','heroH'])),
  ('picture grayscale 100','O.ags=100',lambda r,b:'grayscale(1)' in r['picFilter']),
  ('picture blur 8 + dim 60','O.ablur=8;O.adim=60',lambda r,b:'blur(8px)' in r['picFilter'] and 'brightness(0.7)' in r['picFilter']),
  ('picture visibility 40% (partial)','O.aop=40',lambda r,b:'opacity(0.4)' in r['picFilter']),
  ('picture removed completely','O.ahs="none"',lambda r,b:(r['picOpacity']=='0' or r['wrapOpacity']=='0' or r['picVis']=='hidden') and r['heroH']<b['heroH']),
- ('picture height 200','O.abh=200',lambda r,b:r['heroH']==200 and abs(r['picH']-200)<=12),
- ('picture height 480','O.abh=480',lambda r,b:r['heroH']==480 and abs(r['picH']-480)<=24),
+ ('picture height 200','O.afit="fill";O.abh=200',lambda r,b:r['heroH']==200 and abs(r['picH']-200)<=12),
+ ('picture height 480','O.afit="fill";O.abh=480',lambda r,b:r['heroH']==480 and abs(r['picH']-480)<=24),
  ('fade out as you scroll','O.afd=1',lambda r,b:'sm-picfade' in r['wrapAnim']),
- ('artist name size 40','O.ats=40',lambda r,b:r['name']=='40px'),
+ ('artist name size 40','O.atsOn=1;O.ats=40',lambda r,b:r['name']=='40px'),
  ('hide Verified badge','O.aver=0',lambda r,b:r['badge']=='none' and r['mon']!='none'),
  ('hide monthly listeners','O.amon=0',lambda r,b:r['mon']=='none' and r['badge']!='none'),
  ('hide covers on popular songs','O.acov=0',lambda r,b:r['cov']=='none'),
@@ -55,7 +57,7 @@ async def main():
                     res.append((hero+'/'+names,'theme.js' if withjs else 'CSS only',label,good,None if good else {k:r[k] for k in r if k not in('errors',)} ))
                     await pg.close()
         # navigation: leave the artist page -> everything undone; come back -> re-applied; React-style re-render of the page
-        await tool.evaluate("Object.assign(O,"+defaults+");O.ahs='none';O.ats=48;O.aver=0;O.acov=0;setOpts();paint()")
+        await tool.evaluate("Object.assign(O,"+defaults+");O.ahs='none';O.atsOn=1;O.ats=48;O.aver=0;O.acov=0;setOpts();paint()")
         css=await tool.evaluate('css(0)'); js=await tool.evaluate('tjs()')
         pg=await open_tb(b,css,js,{'names':'hashed','route':'/artist/a1'}); await pg.wait_for_timeout(300)
         await pg.evaluate("TB.go('/playlist/p1')"); await pg.wait_for_timeout(600)

@@ -20,10 +20,10 @@ async def main():
         b = await p.chromium.launch(); tool = await b.new_page(viewport={'width': 1360, 'height': 900})
         await tool.add_init_script("try{localStorage.setItem('sm-agreed-2','1')}catch(e){}")
         await tool.goto(tool_url); await tool.wait_for_timeout(700)
-        cases = [('startup squeeze, layout left + apps after search', 'left', 'after', 0, 'temp'),
+        cases = [('startup squeeze, layout left', 'left', 'stay', 0, 'temp'),
                  ('startup squeeze, search in the middle', 'center', 'stay', 0, 'temp'),
-                 ('startup squeeze, keep open on', 'left', 'after', 1, 'temp'),
-                 ('squeezed all the time, keep open on', 'left', 'after', 1, 'always'),
+                 ('startup squeeze, keep open on', 'left', 'stay', 1, 'temp'),
+                 ('squeezed all the time, keep open on', 'left', 'stay', 1, 'always'),
                  ('squeezed all the time, keep open on, search in the middle', 'center', 'stay', 1, 'always')]
         for V in ({'names': 'mapped', 'nav': 'grid', 'apps': 'own'}, {'names': 'hashed', 'nav': 'grid', 'apps': 'hist', 'menu': True}, {'names': 'mapped', 'nav': 'innerabs', 'apps': 'own'}):
             for name, sbx, app, keep, sq in cases:

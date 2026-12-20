@@ -36,7 +36,7 @@ async def main():
         b = await p.chromium.launch(); tool = await b.new_page(viewport={'width': 1360, 'height': 900})
         await tool.add_init_script("try{localStorage.setItem('sm-agreed-2','1')}catch(e){}")
         await tool.goto(tool_url); await tool.wait_for_timeout(700)
-        for sbx, app, hide in (('center', 'stay', 1), ('left', 'after', 1), ('center', 'hidden', 0), ('right', 'stay', 1)):
+        for sbx, app, hide in (('center', 'stay', 1), ('left', 'stay', 1), ('center', 'hidden', 0)):
             await tool.evaluate(f"O.sbx='{sbx}';O.app='{app}';O.pfW={hide};O.pfF={hide};setOpts();paint()")
             css = await tool.evaluate('css(0)'); js = await tool.evaluate('tjs()')
             for V in ({'names': 'mapped', 'nav': 'grid', 'apps': 'hist'}, {'names': 'hashed', 'nav': 'innerabs', 'apps': 'own', 'menu': True}):

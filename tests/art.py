@@ -34,8 +34,8 @@ Q='''()=>{const g=id=>document.getElementById(id),c=id=>g(id)?getComputedStyle(g
   avatar:av?{w:Math.round(ar.width),h:Math.round(ar.height),round:getComputedStyle(av).borderRadius,img:getComputedStyle(av).backgroundImage.slice(0,14),leftOfName:ar.right<=nr.left+1,insideHeader:g('header').contains(av),vCentre:Math.abs((ar.top+ar.bottom)/2-(g('hdr').getBoundingClientRect().top+g('hdr').getBoundingClientRect().bottom)/2)<2}:null,
   marks:[...document.querySelectorAll('[data-sm-a]')].map(e=>e.getAttribute('data-sm-a')).sort().join(','),pageAttr:document.documentElement.getAttribute('data-sm-page'),play:c('play').backgroundColor,dbg:smDebug()}}'''
 CASES=[
- ('defaults (nothing should change)','1',lambda r,b:r['marks']=='' and all(r[k]==b[k] for k in ['name','badge','mon','cov','pc','fol','bgFilter','bgOpacity','header'])),
- ('artist name size 40','O.ats=40',lambda r,b:r['name']=='40px'),
+ ('defaults (nothing should change; fill + Spotify\'s own picture)','O.afit="fill";O.aph="spotify"',lambda r,b:r['marks']=='' and all(r[k]==b[k] for k in ['name','badge','mon','cov','pc','fol','bgFilter','bgOpacity','header'])),
+ ('artist name size 40','O.atsOn=1;O.ats=40',lambda r,b:r['name']=='40px'),
  ('hide Verified badge','O.aver=0',lambda r,b:r['badge']=='none' and r['mon']!='none' and r['name']==b['name']),
  ('hide monthly listeners','O.amon=0',lambda r,b:r['mon']=='none' and r['badge']!='none'),
  ('hide covers on popular songs','O.acov=0',lambda r,b:r['cov']=='none' and r['cov3']=='none'),
@@ -43,10 +43,10 @@ CASES=[
  ('Follow button filled','O.afol="filled"',lambda r,b:r['fol']=='rgb(29, 185, 84)' and r['folText']=='rgb(18, 18, 18)' and r['play']==b['play']),
  ('Follow button glass','O.afol="glass"',lambda r,b:r['fol']=='rgba(255, 255, 255, 0.12)' and r['play']==b['play']),
  ('picture grayscale + blur + dim','O.ags=100;O.ablur=10;O.adim=60',lambda r,b:'grayscale(1)' in r['bgFilter'] and 'blur(10px)' in r['bgFilter'] and 'brightness(0.7)' in r['bgFilter']),
- ('banner height 200','O.abh=200',lambda r,b:r['header']==200 and r['bgH']==200),
- ('banner height 480','O.abh=480',lambda r,b:r['header']==480 and r['bgH']==480),
+ ('banner height 200','O.afit="fill";O.abh=200',lambda r,b:r['header']==200 and r['bgH']==200),
+ ('banner height 480','O.afit="fill";O.abh=480',lambda r,b:r['header']==480 and r['bgH']==480),
  ('no picture','O.ahs="none"',lambda r,b:r['bgOpacity']=='0' and r['header']<b['header'] and r['avatar'] is None),
- ('everything at once','O.ahs="none";O.ats=48;O.aver=0;O.amon=0;O.acov=0;O.apc=0;O.afol="filled";O.ags=100',lambda r,b:r['name']=='48px' and r['badge']=='none' and r['mon']=='none' and r['cov']=='none' and r['pc']=='hidden' and r['fol']=='rgb(29, 185, 84)' and r['bgOpacity']=='0'),
+ ('everything at once','O.ahs="none";O.atsOn=1;O.ats=48;O.aver=0;O.amon=0;O.acov=0;O.apc=0;O.afol="filled";O.ags=100',lambda r,b:r['name']=='48px' and r['badge']=='none' and r['mon']=='none' and r['cov']=='none' and r['pc']=='hidden' and r['fol']=='rgb(29, 185, 84)' and r['bgOpacity']=='0'),
 ]
 async def main():
     async with async_playwright() as p:

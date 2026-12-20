@@ -24,6 +24,17 @@
     "late"     picture arrives 1.5 s after the page
     "inline"   older layout: picture inside the scrolling header instead of behind the page
     "noheader" artist without a header picture: Spotify itself shows a round picture beside the name
+    "r192"     the REAL Spotify 1.2.92 layout, measured in the app (Dec 2026): picture layer in
+               .main-view-container > .before-scroll-node > div > [picture, shade], 40% of the window high, zoomed 1.1,
+               cover at 50% 15%, a 7:3 picture; header 40vh with span.main-entityHeader-title > span[data-encore-id=adaptiveTitle],
+               a "Verified by Spotify" button and span.main-entityHeader-subtitle. Turns on v192 (below).
+    "r192none" the same, for an artist without a header picture: the header (containerNormal) holds a square photo
+               (an album cover address), the picture layer is empty
+  v192: true builds the rest of the app like 1.2.92 too: the scroll box is div[data-overlayscrollbars-viewport] inside
+    .main-view-container__scroll-node (after .before-scroll-node), the player's play button is an Encore button whose
+    inner span is the white circle (.encore-inverted-light-set), song rows use main-trackList-rowMainContentTitle and
+    an "E" badge (.x-explicit-label, its letter coloured with --background-base), and /artist/<id>/discography/all is
+    the Discography page with its sticky filter bar (.artist-artistDiscography-topBar)
   data: what Spotify's data layer gives theme.js for the artist's profile picture.
     "gql" Spicetify.GraphQL works, "web" only Spicetify.CosmosAsync (Web API) works, "none" neither exists,
     "broken" both exist but fail, "badurl" GraphQL gives a picture that does not load
@@ -195,7 +206,15 @@ svg{width:16px;height:16px;fill:currentColor;display:block}
 .tb-topTitle{position:sticky;top:0;z-index:3;height:64px;display:flex;align-items:center;gap:12px;padding:0 24px;background:var(--tb-tint,#2c5d43);opacity:0;transition:opacity .2s}
 .tb-scrolled .tb-topTitle{opacity:1}
 /* right sidebar */
-.tb-npv{padding:16px;display:flex;flex-direction:column;gap:12px}
+.tb-npv{padding:16px;display:flex;flex-direction:column;gap:12px;position:relative;isolation:isolate}
+/* Spotify tints the Now Playing view with a gradient from the cover: here once as ::before and once as its own layer */
+.tb-npv::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(120,60,160,.55),transparent 70%);pointer-events:none}
+.tb-npvGrad{position:absolute;left:0;right:0;top:0;height:520px;z-index:-1;background-image:linear-gradient(rgba(40,90,160,.5),transparent);pointer-events:none}
+.tb-aboutPic::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.5),transparent 60%)}
+/* Home: the row with the filter chips, stuck to the top, with a solid colour (on itself and on a layer inside) */
+.tb-homeHead{position:sticky;top:0;z-index:3;display:flex;gap:8px;padding:12px 16px;background-color:rgb(30,30,30)}
+.tb-homeBg{position:absolute;inset:0;z-index:-1;background-color:rgb(70,40,40)}
+.tb-homeHead button{border:0;border-radius:16px;padding:6px 12px;background:rgba(255,255,255,.1);color:inherit}
 .tb-npvCover{aspect-ratio:1;border-radius:8px;background-size:cover}
 .tb-npvHead{font-size:16px;font-weight:700}
 .tb-npvBar{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;background:var(--background-base)}
@@ -242,6 +261,32 @@ svg{width:16px;height:16px;fill:currentColor;display:block}
 .volume-bar{display:flex;align-items:center;gap:8px;width:120px}
 .tb-toast{position:fixed;left:50%;bottom:96px;translate:-50% 0;padding:10px 16px;border-radius:8px;background:#2e77d0;color:#fff;z-index:60;font-weight:600}
 .tb-tag{position:fixed;left:8px;top:26px;z-index:70;font:700 9px/1.25 system-ui;letter-spacing:.08em;color:hsla(0,0%,100%,.4);pointer-events:none;text-transform:uppercase}
+/* ---- Spotify 1.2.92 (v192), Spotify's own rules as measured in the app ---- */
+.tb192 .main-view-container{position:relative;display:flex;flex-direction:column;height:100%}
+.tb192 .before-scroll-node,.tb192 .after-scroll-node{height:0}
+.tb192 .main-view-container__scroll-node{position:relative;overflow:hidden;display:flex;flex:1;min-height:0}
+.tb192 .tb-vp{position:relative;z-index:0;overflow:hidden scroll;flex:1}
+.r192-pic,.r192-shade{position:absolute;top:0;left:0;width:100%;height:40vh;contain:strict}
+.r192-pic{background-size:cover;background-position:50% 15%;transform:scale(1.1);animation:r192zoom 1s linear both}
+@keyframes r192zoom{from{transform:scale(1.1)}to{transform:scale(1.1)}}
+.r192-shade::after{content:"";position:absolute;top:0;left:0;right:0;height:40vh;min-height:340px;background-color:#000;background-image:linear-gradient(rgba(60,64,40,.0) 0%,rgba(60,64,40,.35) 50%,rgb(18,18,18) 100%);opacity:.6}
+.r192-head{position:relative;height:40vh;min-height:340px;display:flex;align-items:flex-end;box-sizing:border-box}
+.r192-head.main-entityHeader-containerNormal{height:auto;min-height:0;padding-top:64px}
+.r192-wrap{display:flex;width:100%;padding:0 16px 16px;box-sizing:border-box}
+.r192-iw{display:flex;align-items:flex-end;gap:16px;min-width:0;flex:1}
+.r192-ic{z-index:0;width:192px;height:192px;flex-shrink:0;align-self:flex-end}
+.r192-ic img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.r192-text{display:flex;flex-direction:column;z-index:0;min-width:0}
+.r192-title{display:flow-root;overflow:hidden;margin-top:-2px;padding-top:2px}
+.r192-title [data-encore-id="adaptiveTitle"]{display:flow-root;font-size:72px;line-height:1;font-weight:900;letter-spacing:-.04em}
+.r192-badge{display:flex;align-items:center;gap:8px;height:24px;font-size:13px;font-weight:700}
+.r192-badge svg{width:24px;height:24px;fill:#4cb3ff}
+.main-entityHeader-subtitle{margin-top:4px}
+.artist-artistDiscography-topBar{position:sticky;top:64px;z-index:3;display:flex;gap:12px;align-items:center;padding:12px 16px;background:transparent}
+.x-explicit-label{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:2px;background-color:var(--text-subdued);color:var(--background-base);font-size:10.5px;font-weight:700;margin-right:6px;vertical-align:middle}
+.tb192 .tb-pp{background:transparent;width:auto;height:auto;display:block}
+.e-10451-button-primary__inner{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9999px;box-sizing:border-box}
+.encore-inverted-light-set{background-color:#fff;color:#000;--background-base:#fff;--text-base:#000}
 </style>
 <style id="spice-colors">/*__COLORS__*/</style>
 <style id="user-css">/*__USERCSS__*/</style>
@@ -253,7 +298,9 @@ svg{width:16px;height:16px;fill:currentColor;display:block}
 <script>
 (function () {
 "use strict";
-var CFG = Object.assign({ npvBar: "sticky", names: "mapped", nav: "grid", apps: "hist", lang: "en", route: "/artist/a1", wrap: "", menu: false, hero: "classic", data: "gql", lib: true }, window.TB_CFG || {});
+var CFG = Object.assign({ npvBar: "sticky", names: "mapped", nav: "grid", apps: "hist", lang: "en", route: "/artist/a1", wrap: "", menu: false, hero: "classic", data: "gql", lib: true, v192: false }, window.TB_CFG || {});
+if (/^r192/.test(CFG.hero)) CFG.v192 = true;
+var R192 = !!CFG.v192;
 window.TB = { cfg: CFG };
 var ES = CFG.lang === "es";
 var L = function (en, es) { return ES ? es : en; };
@@ -328,6 +375,7 @@ function svg(name, vb) { return h("span", { html: '<svg viewBox="0 0 ' + (vb || 
 function art(seed, kind) {
   var a = (seed * 47) % 360, b = (a + 70) % 360, c = (a + 200) % 360, s;
   if (kind === "hero") s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340"><defs><radialGradient id="l" cx="50%" cy="25%" r="70%"><stop offset="0" stop-color="hsl(' + a + ',70%,82%)"/><stop offset=".45" stop-color="hsl(' + b + ',45%,38%)"/><stop offset="1" stop-color="hsl(' + c + ',40%,10%)"/></radialGradient></defs><rect width="900" height="340" fill="url(#l)"/><g fill="rgba(0,0,0,.55)">' + Array.from({ length: 26 }, function (_, i) { return '<circle cx="' + (i * 37 + 10) + '" cy="' + (300 + (i % 3) * 12) + '" r="' + (26 + (i % 4) * 5) + '"/>'; }).join("") + '</g><circle cx="455" cy="150" r="46" fill="rgba(0,0,0,.6)"/><rect x="420" y="190" width="70" height="120" rx="30" fill="rgba(0,0,0,.6)"/></svg>';
+  else if (kind === "wide") s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 600"><defs><radialGradient id="w" cx="50%" cy="20%" r="75%"><stop offset="0" stop-color="hsl(' + a + ',70%,82%)"/><stop offset=".5" stop-color="hsl(' + b + ',45%,38%)"/><stop offset="1" stop-color="hsl(' + c + ',40%,10%)"/></radialGradient></defs><rect width="1400" height="600" fill="url(#w)"/><circle cx="700" cy="200" r="90" fill="rgba(0,0,0,.6)"/><rect x="630" y="290" width="140" height="310" rx="60" fill="rgba(0,0,0,.6)"/><rect x="0" y="0" width="1400" height="18" fill="hsl(' + a + ',90%,55%)"/><rect x="0" y="582" width="1400" height="18" fill="hsl(' + c + ',90%,55%)"/></svg>';
   else if (kind === "face") s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="hsl(' + a + ',35%,30%)"/><circle cx="50" cy="40" r="20" fill="hsl(' + b + ',30%,70%)"/><rect x="22" y="64" width="56" height="40" rx="26" fill="hsl(' + b + ',30%,60%)"/></svg>';
   else s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="hsl(' + a + ',75%,58%)"/><stop offset="1" stop-color="hsl(' + c + ',70%,32%)"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><circle cx="70" cy="30" r="18" fill="rgba(255,255,255,.25)"/></svg>';
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s).replace(/\(/g, "%28").replace(/\)/g, "%29");
@@ -452,6 +500,8 @@ function build() {
   ] : [];
   var hist = h("div", { class: C("main-globalNav-historyButtonsContainer") + " tb-history" }, [
     CFG.menu ? h("button", { class: C("main-topBar-moreButton") + " tb-iconBtn", "aria-label": L("Menu", "Menú"), "data-tb": "menu", style: "background:none" }, [svg("more")]) : null,
+    // 1.2.92 on Windows: an empty spacer; Spotify draws its "..." menu on top of it, outside the page
+    R192 ? h("div", { class: C("main-globalNav-historyButtonsSpacer"), style: "width:34px;height:19px;margin-left:16px;flex:none" }) : null,
     h("div", { class: C("main-globalNav-historyButtons") + " tb-historyButtons" }, [
       h("button", { class: C("main-globalNav-icon") + " tb-iconBtn", "aria-label": L("Go back", "Volver"), "data-tb": "back", onclick: function () { Spicetify.Platform.History.goBack(); } }, [svg("back")]),
       h("button", { class: C("main-globalNav-icon") + " tb-iconBtn", "aria-label": L("Go forward", "Avanzar"), "data-tb": "fwd", onclick: function () { Spicetify.Platform.History.goForward(); } }, [svg("fwd")])
@@ -509,6 +559,17 @@ function build() {
   page = h("div", { class: C("main-view-container__scroll-node-child") + " tb-page" });
   mainScroll = h("div", { class: C("main-view-container__scroll-node") + " tb-scroll tb-mainScroll", "data-overlayscrollbars-viewport": "scrollbarHidden" }, [page]);
   mainScroll.addEventListener("scroll", function () { mainView.classList.toggle("tb-scrolled", mainScroll.scrollTop > 200); if (mainScroll._heroScroll) mainScroll._heroScroll(); }, { passive: true });
+  if (R192) {
+    // 1.2.92: picture layer before the scroll box, the scroll box is an OverlayScrollbars viewport inside the scroll node
+    under = h("div", {});
+    mainScroll = h("div", { class: "tb-vp", "data-overlayscrollbars-viewport": "scrollbarHidden" }, [h("div", { class: C("main-view-container__scroll-node-child") }, [h("main", {}, [page])])]);
+    mainScroll.addEventListener("scroll", function () { mainView.classList.toggle("tb-scrolled", mainScroll.scrollTop > 200); }, { passive: true });
+    mainView = h("div", { class: "Root__main-view tb192", id: "main-view" }, [h("div", { class: C("main-view-container") }, [
+      h("div", { class: "before-scroll-node" }, [under]),
+      h("div", { class: C("main-view-container__scroll-node", "main-actionBar-ActionBarContainer") }, [mainScroll]),
+      h("div", { class: "after-scroll-node" })
+    ])]);
+  } else
   mainView = h("div", { class: "Root__main-view", id: "main-view" }, [under, h("div", { class: C("main-view-container") + " tb-scroll", style: "overflow:hidden" }, [mainScroll])]);
   // right sidebar
   npvBox = h("div", { class: C("main-nowPlayingView-nowPlayingWidget") + " tb-npv" });
@@ -523,7 +584,9 @@ function build() {
       h("div", { class: C("player-controls__buttons") + " tb-ctl" }, [
         h("button", { "data-testid": "control-button-shuffle", class: C("main-shuffleButton-button"), "aria-label": "Shuffle", "aria-checked": "true", role: "switch" }, [svg("shuffle", 16)]),
         h("button", { "data-testid": "control-button-skip-back", class: C("main-skipBackButton-button"), "aria-label": "Previous", onclick: function () { Spicetify.Player.back(); } }, [svg("prev", 16)]),
-        h("button", { "data-testid": "control-button-playpause", class: C("main-playPauseButton-button") + " tb-pp", "aria-label": "Pause", onclick: function () { Spicetify.Player.togglePlay(); } }, [svg("pause")]),
+        R192 ? h("button", { "data-testid": "control-button-playpause", "data-encore-id": "buttonPrimary", "data-is-icon-only": "true", class: "e-10451-legacy-button-primary e-10451-legacy-button tb-pp", "aria-label": "Pause", onclick: function () { Spicetify.Player.togglePlay(); } }, [
+          h("span", { class: "e-10451-overflow-wrap-anywhere e-10451-button-primary__inner encore-inverted-light-set e-10451-button-icon-only--small" }, [h("span", { "aria-hidden": "true", class: "e-10451-button__icon-wrapper" }, [svg("pause")])])])
+        : h("button", { "data-testid": "control-button-playpause", class: C("main-playPauseButton-button") + " tb-pp", "aria-label": "Pause", onclick: function () { Spicetify.Player.togglePlay(); } }, [svg("pause")]),
         h("button", { "data-testid": "control-button-skip-forward", class: C("main-skipForwardButton-button"), "aria-label": "Next", onclick: function () { Spicetify.Player.next(); } }, [svg("next", 16)]),
         h("button", { "data-testid": "control-button-repeat", class: C("main-repeatButton-button"), "aria-label": "Repeat", "aria-checked": "false", role: "checkbox" }, [svg("repeat", 16)])
       ]),
@@ -635,6 +698,7 @@ function drawNP() {
   var oldBar = document.querySelector(".Root__right-sidebar > .tb-npvBar"); if (oldBar) oldBar.remove();
   if (CFG.npvBar === "outside") { var rs = document.querySelector(".Root__right-sidebar"); rs.insertBefore(npvBar, rs.firstChild); } else npvBox.parentNode.insertBefore(npvBar, npvBox);
   var oldIn = npvBox.parentNode.querySelector(":scope > .tb-npvBar"); if (oldIn && oldIn !== npvBar) oldIn.remove();
+  if (!npvBox.querySelector(":scope > .tb-npvGrad")) npvBox.appendChild(h("div", { class: "tb-npvGrad" }));
   npvBox.appendChild(h("div", { class: C("main-nowPlayingView-coverArt") + " tb-npvCover", style: "background-image:url(" + cov(t.pal) + ")" }, [h("img", { src: cov(t.pal), alt: "", style: "width:100%;height:100%;opacity:0;display:block" })]));
   npvBox.appendChild(h("div", { class: C("main-nowPlayingView-contextItemInfo") }, [
     h("div", { class: "encore-text encore-internal-color-text-base tb-npvTitle" }, [h("span", {}, [h("a", { href: "/album/x" + t.id, onclick: function (e) { e.preventDefault(); } }, [t.name])])]),
@@ -659,7 +723,7 @@ function drawNP() {
     return h("div", { class: "tb-aboutRow" }, [h("div", {}, [h("div", { text: x.name }), h("div", { class: "tb-aboutSub", text: i ? L("Featured artist", "Artista invitado") : L("Main artist", "Artista principal") })]), h("button", { class: "tb-follow", "data-encore-id": "buttonSecondary" }, [h("span", { text: L("Follow", "Seguir") })])]);
   }))));
   var pp = document.querySelector('[data-testid="control-button-playpause"]');
-  if (pp) { pp.innerHTML = ""; pp.appendChild(svg(P.playing ? "pause" : "play")); pp.setAttribute("aria-label", P.playing ? "Pause" : "Play"); }
+  if (pp) { var wrap = pp.querySelector(".e-10451-button__icon-wrapper") || pp; wrap.innerHTML = ""; wrap.appendChild(svg(P.playing ? "pause" : "play")); pp.setAttribute("aria-label", P.playing ? "Pause" : "Play"); }
   drawBars();
 }
 
@@ -674,9 +738,10 @@ function trackRow(t, i, opts) {
         h("img", { class: C("main-image-image", "main-trackList-rowImage") + " tb-rowImg", src: cov(t.pal), alt: "", width: "40", height: "40" }),
         h("div", { class: C("main-trackList-rowMainContent") + " tb-main" }, [
           h("a", { "data-testid": "internal-track-link", href: "/track/" + t.id, tabindex: "-1", onclick: function (e) { e.preventDefault(); } }, [
-            h("div", { class: "encore-text encore-text-body-medium " + (on ? "encore-internal-color-text-bright-accent" : "encore-internal-color-text-base") + " " + C("main-trackList-rowTitle", "standalone-ellipsis-one-line") + " tb-title", dir: "auto" }, [t.name])
+            h("div", { class: "encore-text encore-text-body-medium " + (on ? "encore-internal-color-text-bright-accent" : "encore-internal-color-text-base") + " " + C(R192 ? "main-trackList-rowMainContentTitle" : "main-trackList-rowTitle", "standalone-ellipsis-one-line") + " tb-title", dir: "auto" }, [t.name])
           ]),
-          opts.artistCol === false ? null : h("span", { class: "encore-text encore-text-body-small encore-internal-color-text-subdued " + C("main-trackList-rowSubTitle") + " tb-sub" }, [h("a", { href: "/artist/" + a.id, onclick: function (e) { e.preventDefault(); go("/artist/" + a.id, true); } }, [a.name])])
+          R192 && opts.artistCol === false ? h("span", { class: "encore-text encore-text-body-medium encore-internal-color-text-subdued AqvdMw3RgeuJcNw_" }, [h("span", { "aria-label": "Explicit", class: "x-explicit-label SCkPnrYn3xYsUf_i", title: "Explicit" }, [h("span", { class: "x-explicit-icon", text: "E" })])]) : null,
+          opts.artistCol === false ? null : h("span", { class: "encore-text encore-text-body-small encore-internal-color-text-subdued " + C(R192 ? "main-trackList-rowMainContentSubTitle" : "main-trackList-rowSubTitle") + " tb-sub" }, [R192 ? h("span", { "aria-label": "Explicit", class: "x-explicit-label", title: "Explicit" }, [h("span", { class: "x-explicit-icon", text: "E" })]) : null,h("a", { href: "/artist/" + a.id, onclick: function (e) { e.preventDefault(); go("/artist/" + a.id, true); } }, [a.name])])
         ])
       ]),
       opts.plays ? h("div", { class: C("main-trackList-rowSectionVariable") + " tb-plays", role: "gridcell" }, [h("div", { class: "encore-text encore-text-body-small " + C("main-trackList-rowPlayCount") }, [fmtN(t.plays)])])
@@ -697,8 +762,10 @@ function renderMain() {
   var p = stack[at], scroll = mainScroll.scrollTop, same = page.getAttribute("data-path") === p;
   page.innerHTML = ""; under.innerHTML = ""; page.setAttribute("data-path", p);
   mainScroll._heroScroll = null; under._parallax = null;
-  var m = p.match(/^\/artist\/(\w+)/);
-  if (m) artistPage(byId(ARTISTS, m[1]) || ARTISTS[0]);
+  var m = p.match(/^\/artist\/(\w+)/), disc = p.match(/^\/artist\/(\w+)\/discography/);
+  if (disc && R192) discographyPage(byId(ARTISTS, disc[1]) || ARTISTS[0]);
+  else if (m && R192 && /^r192/.test(CFG.hero)) artistPage192(byId(ARTISTS, m[1]) || ARTISTS[0]);
+  else if (m) artistPage(byId(ARTISTS, m[1]) || ARTISTS[0]);
   else if (p.indexOf("/playlist/") === 0 || p === "/collection/tracks") playlistPage(p);
   else homePage();
   mainScroll.scrollTop = same ? scroll : 0;
@@ -777,6 +844,51 @@ function artistPage(a) {
     };
   }
 }
+// ---- Spotify 1.2.92, as measured in the app ----
+function artistPage192(a) {
+  var none = CFG.hero === "r192none";
+  // .before-scroll-node > div (under) > [picture, shade]
+  if (!none) { under.appendChild(h("div", { class: "jiWxWueoicolJZnS jX9OuHoZE8EC2SYi r192-pic", style: 'background-image:url("' + art(a.seed, "wide") + '")' }));
+    under.appendChild(h("div", { class: "jiWxWueoicolJZnS bHqdRdxo4vtOizQq r192-shade" })); }
+  var text = h("div", { class: C("main-entityHeader-headerText") + " r192-text" }, [
+    h("span", { class: C("main-entityHeader-title") + " r192-title" }, [h("span", { class: "e-10451-text encore-text-headline-large encore-internal-color-text-base", "data-encore-id": "adaptiveTitle" }, [a.name])]),
+    none ? null : h("button", { class: "UlWnLokb3s5VTx9h r192-badge", "aria-label": "Verified by Spotify" }, [h("span", { class: "OA8Bbn67bHITEWxH", style: "display:flex;gap:8px;align-items:center" }, [
+      h("span", { html: '<svg class="e-10451-icon e-10451-verified-badge" data-encore-id="verifiedBadge" viewBox="0 0 24 24"><path d="M12 1l3 3h4v4l3 3-3 3v4h-4l-3 3-3-3H5v-4l-3-3 3-3V4h4z"/></svg>' }).firstChild,
+      h("span", { class: "e-10451-text encore-text-body-small-bold", text: "Verified by Spotify" })])]),
+    h("span", { class: C("main-entityHeader-subtitle") }, [h("span", { class: "encore-text encore-text-body-medium", text: fmtN(a.listeners) + " monthly listeners" })])
+  ]);
+  var iw = h("div", { class: C("main-entityHeader-imageContainerWrapper") + " r192-iw" }, none ? [
+    h("div", { class: C("main-entityHeader-imageContainer", "main-entityHeader-imageContainerNew") + " r192-ic", draggable: "true" }, [h("div", { class: C("main-entityHeader-image") }, [
+      h("img", { class: C("main-image-image", "main-entityHeader-image", "main-entityHeader-shape"), src: art(a.seed, "face"), alt: "", loading: "lazy" })])]),
+    text] : [text]);
+  var head = h("div", { class: C("main-entityHeader-container", "main-entityHeader-containerFlex", none ? "main-entityHeader-containerNormal" : "main-entityHeader-withBackgroundImage") + " r192-head" }, [
+    h("div", { class: C("main-entityHeader-contentWrapper") + " contentSpacing r192-wrap" }, [h("div", {}), iw])]);
+  var tracks = TRACKS.filter(function (t) { return t.artist === a.id; }).concat(TRACKS.filter(function (t) { return t.artist !== a.id; })).slice(0, 5);
+  page.appendChild(h("section", { class: "tsCJQaqF4ALEqTft", "data-testid": "artist-page" }, [h("div", {}, [
+    head,
+    h("div", { class: C("artist-artistOverview-artistOverviewContent") + " tb-content" }, [
+      h("div", { class: C("main-actionBar-ActionBar") }, [h("div", { class: C("main-actionBar-ActionBarRow") + " tb-actions" }, [
+        h("div", { class: C("main-playButton-PlayButton") }, [h("button", { class: "tb-bigPlay", "data-testid": "play-button", "aria-label": "Play", onclick: function () { play(tracks[0]); } }, [svg("play")])]),
+        h("button", { class: "encore-text " + C("artist-followButton-button") + " tb-follow", "data-encore-id": "buttonSecondary" }, [h("span", { text: "Follow" })])
+      ])]),
+      h("h2", { class: "encore-text tb-h2", text: "Popular" }),
+      trackList(tracks, { plays: true, artistCol: false }),
+      h("h2", { class: "encore-text tb-h2", text: "Discography" }),
+      // the real page holds more OverlayScrollbars boxes than the page's own (here: a sideways shelf)
+      h("div", { "data-overlayscrollbars-viewport": "scrollbarHidden", style: "overflow-x:auto;overflow-y:hidden" }, [cards([["Low Light", "2025 · Album", 71], ["Afterimage", "2023 · Album", 73], ["Night Bus", "2022 · Single", 79], ["Orbitals", "2021 · Album", 83]])]),
+      h("div", { style: "height:900px" })
+    ])
+  ])]));
+}
+// Discography (/artist/<id>/discography/all): no picture layer, no entity header, a sticky filter bar, album sections
+function discographyPage(a) {
+  page.appendChild(h("section", { class: "tsCJQaqF4ALEqTft" }, [
+    h("div", { class: "artist-artistDiscography-topBar" }, [h("div", { class: "e-10451-text encore-text-title-small" }, [h("a", { href: "/artist/" + a.id, text: a.name })]), h("button", { class: "x-sortBox-sortDropdown", type: "button", text: "All" })]),
+    h("div", { style: "padding:16px" }, [0, 1, 2, 3, 4].map(function (i) {
+      return h("div", { style: "display:flex;gap:16px;margin-bottom:32px" }, [h("img", { class: C("main-image-image"), src: cov(i + 1), alt: "", style: "width:136px;height:136px" }), h("div", {}, [h("h2", { class: "encore-text", text: ["Low Light", "Afterimage", "Night Bus", "Orbitals", "First Light"][i] }), trackList(TRACKS.slice(0, 4), { plays: false })])]);
+    }))
+  ]));
+}
 function playlistPage(p) {
   var info = { "/collection/tracks": ["Liked Songs", 2, "218 songs"], "/playlist/p1": ["Night Drive", 1, L("You and 3 others", "Tú y 3 más") + ", 42 songs, 2 hr 51 min"], "/playlist/p2": ["Focus Flow", 3, "50 songs, 3 hr 2 min"], "/playlist/p3": ["Road Trip 2019", 4, "31 songs, 1 hr 58 min"], "/playlist/p4": ["Daily Mix 3", 5, "Neon Harbor, Mira Vale, Kasen and more"] }[p] || ["Daily Mix", 2, "50 songs"];
   var name = info[0];
@@ -800,6 +912,7 @@ function playlistPage(p) {
   page.appendChild(h("div", { class: "tb-content", style: "background:none;padding-top:0" }, [trackList(TRACKS.slice(0, 10), { plays: false, cols5: true })]));
 }
 function homePage() {
+  page.appendChild(h("div", { class: "tb-homeHead" }, [h("div", { class: "tb-homeBg" }), h("button", { text: L("All", "Todo") }), h("button", { text: L("Music", "Música") }), h("button", { text: "Podcasts" })]));
   page.appendChild(h("div", { style: "padding-top:24px" }, [h("h2", { class: "encore-text tb-h2", text: L("Good evening", "Buenas noches") }), cards([["Night Drive", "Playlist", 1, "/playlist/p1"], ["Neon Harbor", "Artist", 3, "/artist/a1"], ["Focus Flow", "Playlist", 3, "/playlist/p2"], ["Mira Vale", "Artist", 11, "/artist/a2"], ["Liked Songs", "Playlist", 2, "/collection/tracks"], ["Kasen", "Artist", 23, "/artist/a4"]])]));
 }
 function cards(list) {

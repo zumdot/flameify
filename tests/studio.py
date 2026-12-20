@@ -31,7 +31,7 @@ async def main():
         # ---- tab and sections
         await pg.click('[data-tab="bgs"]')
         subs = await ev("[...document.querySelectorAll('#subseg [data-sub]')].map(b=>b.textContent)")
-        check(subs == ['Background', 'Animated gradient', 'Image', 'Video', 'Effects', 'Snow'], 'Background Studio sections', subs)
+        check(subs == ['Background', 'Adjustments', 'Animated gradient', 'Image', 'Video', 'Effects', 'Atmosphere', 'Rain'], 'Background Studio sections', subs)
         w = await ev("(()=>{const t=document.querySelector('[data-tab=bgs]').getBoundingClientRect(),s=document.querySelector('#seg').getBoundingClientRect();return t.width/s.width})()")
         check(w > 0.9, 'Background Studio tab is full width', round(w, 2))
         check(await ev("!document.querySelector('[data-pane=glass] [data-w]')") and await ev("!!document.querySelector('[data-pane=glass] [data-o=gl]')"), 'Glass tab keeps Glass mode, the background chips moved out')
