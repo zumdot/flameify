@@ -18,12 +18,13 @@
 
 ## Screenshots
 
-> [!IMPORTANT]
-> **Placeholders.** Real screenshots haven't been added yet.
+**The editor and live preview.** Pick your options on the left and try them in the Spotify mock-up next to them.
 
-| The editor and live preview | A finished theme in Spotify |
-| :---: | :---: |
-| *📷 Screenshot placeholder* | *📷 Screenshot placeholder* |
+![Flameify editor with the live preview](assets/screenshot-editor.png)
+
+**A finished theme in Spotify.** A theme made with Flameify, installed in the Spotify desktop app.
+
+![A Flameify theme in the Spotify desktop app](assets/screenshot-spotify.png)
 
 ## Requirements
 
